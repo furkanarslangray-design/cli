@@ -86,6 +86,7 @@ func NewCmdLogin(f *cmdutil.Factory, telemetry ghtelemetry.InvocationRecorder, r
 			stored location.
 
 			Alternatively, use %[1]s--with-token%[1]s to pass in a personal access token (classic) on standard input.
+			The token must be piped or redirected; %[1]s--with-token%[1]s cannot be used in an interactive terminal.
 			The minimum required scopes for the token are: %[1]srepo%[1]s, %[1]sread:org%[1]s, and %[1]sgist%[1]s.
 			Take care when passing a fine-grained personal access token to %[1]s--with-token%[1]s
 			as the inherent scoping to certain resources may cause confusing behaviour when interacting with other
@@ -152,6 +153,9 @@ func NewCmdLogin(f *cmdutil.Factory, telemetry ghtelemetry.InvocationRecorder, r
 			}
 			if tokenStdin && len(opts.Scopes) > 0 {
 				return cmdutil.FlagErrorf("specify only one of `--scopes` or `--with-token`")
+			}
+			if tokenStdin && opts.IO.IsStdinTTY() {
+				return cmdutil.FlagErrorf("`--with-token` must be used non-interactively; pipe the token to standard input")
 			}
 			// A pasted token can never be expiring, so an explicit request for one contradicts --with-token.
 			if tokenStdin {
