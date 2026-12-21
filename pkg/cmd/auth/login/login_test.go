@@ -48,6 +48,7 @@ func Test_NewCmdLogin(t *testing.T) {
 		defaultHost string
 		wants       LoginOptions
 		wantsErr    bool
+		wantErr     string
 		wantStderr  string
 	}{
 		{
@@ -74,10 +75,8 @@ func Test_NewCmdLogin(t *testing.T) {
 			stdinTTY: true,
 			stdin:    "def456",
 			cli:      "--with-token",
-			wants: LoginOptions{
-				Hostname: "github.com",
-				Token:    "def456",
-			},
+			wantsErr: true,
+			wantErr:  "`--with-token` must be used non-interactively; pipe the token to standard input",
 		},
 		{
 			name:     "nontty, hostname",
@@ -111,10 +110,8 @@ func Test_NewCmdLogin(t *testing.T) {
 			stdinTTY: true,
 			stdin:    "ghi789",
 			cli:      "--with-token --hostname brad.vickers",
-			wants: LoginOptions{
-				Hostname: "brad.vickers",
-				Token:    "ghi789",
-			},
+			wantsErr: true,
+			wantErr:  "`--with-token` must be used non-interactively; pipe the token to standard input",
 		},
 		{
 			name:     "tty, hostname",
@@ -381,6 +378,9 @@ func Test_NewCmdLogin(t *testing.T) {
 			_, err = cmd.ExecuteC()
 			if tt.wantsErr {
 				require.Error(t, err)
+				if tt.wantErr != "" {
+					assert.EqualError(t, err, tt.wantErr)
+				}
 				return
 			}
 			require.NoError(t, err)
